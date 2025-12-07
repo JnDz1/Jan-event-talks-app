@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Talks Today</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            margin: 0;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        header {
+            text-align: center;
+            border-bottom: 1px solid #e9ecef;
+            padding-bottom: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            color: #212529;
+        }
+        header p {
+            margin: 0.5rem 0 0;
+            color: #6c757d;
+            font-size: 1.1rem;
+        }
+        .search-container {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: center;
+        }
+        #search-input {
+            width: 50%;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        #search-input:focus {
+            outline: none;
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+        }
+        .schedule {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .schedule-item {
+            display: flex;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            border-radius: 6px;
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            transition: transform 0.2s;
+        }
+        .schedule-item:hover {
+            transform: translateY(-3px);
+        }
+        .time {
+            font-weight: 600;
+            color: #007bff;
+            flex-shrink: 0;
+            width: 120px;
+        }
+        .details {
+            flex-grow: 1;
+        }
+        .details h3 {
+            margin: 0 0 0.5rem;
+            font-size: 1.4rem;
+        }
+        .speakers {
+            font-style: italic;
+            color: #495057;
+            margin-bottom: 0.75rem;
+        }
+        .description {
+            color: #6c757d;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+        .categories {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .category {
+            background-color: #e0e0e0;
+            color: #333;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .break {
+            background-color: #e8f5e9;
+            border-color: #c8e6c9;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #2e7d32;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Tech Talks Today</h1>
+            <p>A one-day conference on the future of technology.</p>
+        </header>
+
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search by category (e.g., AI, Web Dev)...">
+        </div>
+
+        <div id="schedule-container" class="schedule">
+            <!-- Schedule will be dynamically generated here -->
+        </div>
+    </div>
+
+    <script>
+        const talks = [
+            {
+                title: "The Future of AI in Software Development",
+                speakers: ["Alex Johnson"],
+                categories: ["AI", "Development", "Future Tech"],
+                description: "Explore how artificial intelligence is reshaping the landscape of software engineering, from automated code generation to intelligent testing."
+            },
+            {
+                title: "Mastering Quantum Computing Concepts",
+                speakers: ["Dr. Evelyn Reed", "Ben Carter"],
+                categories: ["Quantum Computing", "Physics"],
+                description: "A deep dive into the fundamental principles of quantum computing and its potential to solve complex problems beyond the reach of classical computers."
+            },
+            {
+                title: "Building Scalable Web Apps with Microservices",
+                speakers: ["Maria Garcia"],
+                categories: ["Web Dev", "Architecture", "Microservices"],
+                description: "Learn the best practices for designing, deploying, and managing a microservices architecture for robust and scalable web applications."
+            },
+            {
+                title: "Cybersecurity in a Post-Quantum World",
+                speakers: ["David Chen"],
+                categories: ["Cybersecurity", "Quantum Computing", "Security"],
+                description: "Understand the threats that quantum computing poses to current encryption standards and discover the future of quantum-resistant cryptography."
+            },
+            {
+                title: "The Ethics of AI: Bias and Fairness",
+                speakers: ["Dr. Lena Petrova", "Samuel Jones"],
+                categories: ["AI", "Ethics"],
+                description: "A critical discussion on the ethical challenges of AI, focusing on how to identify and mitigate bias in machine learning models."
+            },
+            {
+                title: "Next-Generation UI/UX with Augmented Reality",
+                speakers: ["Chloe Kim"],
+                categories: ["UI/UX", "AR", "Design"],
+                description: "Discover how augmented reality is creating new paradigms for user interaction and what it means for the future of design and user experience."
+            }
+        ];
+
+        const scheduleContainer = document.getElementById('schedule-container');
+        const searchInput = document.getElementById('search-input');
+
+        const renderSchedule = (filteredTalks) => {
+            scheduleContainer.innerHTML = '';
+            let currentTime = new Date();
+            currentTime.setHours(10, 0, 0, 0); // Event starts at 10:00 AM
+
+            const formatTime = (date) => date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            const visibleTalks = filteredTalks || talks;
+            let talkIndex = 0;
+
+            for (let i = 0; i < 7; i++) { // 6 talks + 1 lunch break
+                if (i === 3) { // Lunch Break after the 3rd talk
+                    const startTime = formatTime(currentTime);
+                    currentTime.setHours(currentTime.getHours() + 1);
+                    const endTime = formatTime(currentTime);
+
+                    const breakElement = document.createElement('div');
+                    breakElement.className = 'schedule-item break';
+                    breakElement.innerHTML = `<div class="time">${startTime} - ${endTime}</div><div>Lunch Break</div>`;
+                    scheduleContainer.appendChild(breakElement);
+                    continue;
+                }
+
+                if (talkIndex >= visibleTalks.length) continue;
+
+                const talk = visibleTalks[talkIndex];
+                const startTime = formatTime(currentTime);
+                currentTime.setHours(currentTime.getHours() + 1);
+                const endTime = formatTime(currentTime);
+
+                const talkElement = document.createElement('div');
+                talkElement.className = 'schedule-item';
+                talkElement.innerHTML = `
+                    <div class="time">${startTime} - ${endTime}</div>
+                    <div class="details">
+                        <h3>${talk.title}</h3>
+                        <div class="speakers">By: ${talk.speakers.join(', ')}</div>
+                        <div class="description">${talk.description}</div>
+                        <div class="categories">
+                            ${talk.categories.map(cat => `<span class="category">${cat}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+                scheduleContainer.appendChild(talkElement);
+
+                // Add transition time if it's not the last talk
+                if (i < 6 && i !== 2) {
+                     currentTime.setMinutes(currentTime.getMinutes() + 10);
+                }
+                talkIndex++;
+            }
+        };
+
+        searchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            if (!searchTerm) {
+                renderSchedule(talks);
+                return;
+            }
+            const filteredTalks = talks.filter(talk =>
+                talk.categories.some(cat => cat.toLowerCase().includes(searchTerm))
+            );
+            renderSchedule(filteredTalks);
+        });
+
+        // Initial render
+        renderSchedule();
+    </script>
+</body>
+</html>
